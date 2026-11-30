@@ -1,0 +1,47 @@
+name: Prepare signed alpha draft
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Prerelease version matching the source
+        default: 0.1.0-alpha
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  draft:
+    runs-on: windows-2025
+    environment: signed-release
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Test source
+        shell: pwsh
+        run: |
+          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force
+          ./scripts/build/Build.ps1
+          ./scripts/build/Test-Desktop.ps1
+      - name: Build and sign packages
+        shell: pwsh
+        env:
+          VORTEX_RELEASE_PRIVATE_KEY_PEM: ${{ secrets.VORTEX_RELEASE_PRIVATE_KEY_PEM }}
+          VORTEX_RELEASE_PUBLIC_KEY_PEM: ${{ vars.VORTEX_RELEASE_PUBLIC_KEY_PEM }}
+          VORTEX_RELEASE_NOTES: VORTEX OS alpha. See the compatibility matrix and implementation status before testing.
+          VORTEX_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:VORTEX_VERSION -notmatch '^\d+\.\d+\.\d+-[0-9A-Za-z.-]+$') { throw 'Only prereleases are permitted.' }
+          ./scripts/build/Package.ps1 -Repository $env:GITHUB_REPOSITORY -Version $env:VORTEX_VERSION -Sign
+      - name: Create GitHub draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VORTEX_VERSION: ${{ inputs.version }}
+        run: |
+          $candidate = Get-ChildItem -LiteralPath artifacts/release -Directory | Where-Object Name -Like 'signed-*' | Select-Object -First 1
+          if (!$candidate) { throw 'Signed release artifacts are missing.' }
+          $files = @(Get-ChildItem -LiteralPath $candidate.FullName -File | ForEach-Object FullName)
+          gh release create "v$env:VORTEX_VERSION" @files --draft --prerelease --target $env:GITHUB_SHA --title "VORTEX OS $env:VORTEX_VERSION" --notes-file CHANGELOG.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
