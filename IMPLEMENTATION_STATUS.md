@@ -1,6 +1,6 @@
 # Implementation status
 
-## VORTEX OS 0.1.0-alpha
+## VORTEX OS 0.1.1-alpha
 
 | Phase | State | Scope |
 | --- | --- | --- |
@@ -10,19 +10,20 @@
 | 4. Core optimisation | Mocked verification | Compiled handlers for power scheme, window animation, and static wallpaper. Preview, operation locking, durable journal, verification, idempotent apply, and individual rollback. |
 | 5. Editions and profiles | Mocked verification | Gaming, Developer, and Hybrid playbooks. Edition and profile selection, optional WinGet requests, developer storage inventory, and process-scoped gaming power restoration. |
 | 6. Setup | Implemented | Existing-installation inventory and preview, or guided clean installation with acknowledgement, Microsoft media links, configuration export and import, and health checks. |
-| 7. Packaging | Implemented | PNG and ICO variants, three wallpaper resolutions, framework-dependent Windows x64 installer and portable payload definitions. |
+| 7. Packaging | Implemented; ISO media validation pending | PNG and ICO variants, three wallpaper resolutions, framework-dependent x64 and ARM64 installer/portable packages, and an interactive Windows ISO bootstrap script. The custom ISO path still needs testing against matching Microsoft media in disposable x64 and ARM64 guests. |
 | 8. Updates | Local signature tests | HTTPS GitHub Releases client, semver channels, RSA-PSS and SHA-256 validation, prior release selection, Task Scheduler registration, and optional independent alerts. |
 | 9. Automated tests | Implemented | xUnit, Pester, WPF startup smoke tests, CI, and documented VM testing. |
-| 10. GitHub alpha | Signed packages verified | Private GitHub repository, Windows-account-encrypted local signing, and eight alpha artifacts prepared for a draft prerelease. |
+| 10. GitHub alpha | Local signed package verified | The existing v0.1.0-alpha draft remains x64-only. The v0.1.1-alpha package contains x64/ARM64 assets and the x64 VM Lab; hosted signing still needs its Actions environment configured. |
 
 ## Verification and limits
 
-- Local Windows Release build completed with zero errors and warnings. All 30 xUnit tests and all 3 Pester tests passed. Both native WPF apps passed read-only startup checks.
-- Inno Setup compiled the graphical installer. The release verifier checked the RSA-PSS signature and SHA-256 checksums for all six manifest-listed files. The eight draft artifacts are the installer, portable ZIP, three edition playbooks, checksum list, release manifest and detached signature.
-
-- Every shipped compatibility entry is diagnostic-only. The candidate matrix has no disposable VM evidence. Windows playbook writes, rollback against real Windows settings, task registration, and operating-system installation were not exercised on the development host.
+- The Windows Release solution build completed with zero warnings and errors. All 37 xUnit tests passed. Pester 5.7.1 was unavailable locally, so the PowerShell tests were not run here. Both native WPF apps passed read-only startup checks.
+- The existing v0.1.0-alpha draft contains eight signed x64 artifacts. The local v0.1.1-alpha package contains 11 assets, and its RSA-PSS signature and nine manifest-listed files verified successfully. Hosted release signing still needs its Actions environment configured.
+- Every shipped compatibility entry is diagnostic-only. The candidate matrix has no disposable VM evidence. VM-gated tuning, real Windows rollback, task registration, and operating-system installation were not exercised on the development host.
+- Balanced power selection and VORTEX wallpaper are runtime-guarded rather than VM-gated. They still need real Windows testing; wallpaper is limited to one display with a static background.
+- The separate [VM Lab](docs/VirtualMachine.md) builds and packages successfully. Its read-only probe refused the physical development host. The guest animation apply and rollback test still needs a disposable VM.
 - Game Mode, recording, startup management, application removal, and Windows cleanup currently use their native Windows interfaces. The VORTEX storage page estimates categories and can explicitly clear staged VORTEX installers. Broader automated cleanup, app removal, and service or task tuning remain incomplete.
 - Gaming metrics cover system CPU, memory, process count, and system-drive utilisation. Game frame timings, launch-time comparisons, and compatibility with specific anti-cheat software, VR hardware, controllers, launchers, and RX 580-class physical hardware remain unverified.
 - Desktop wallpaper rollback supports one display and an accessible original wallpaper path. Slideshow, Spotlight, and multi-monitor integration need separate tests. Backup verification covers file contents. Special filesystem metadata and in-use or cloud-only files may require separate backup procedures.
 - Setup relies on official Microsoft tools for USB creation and Windows installation. Unattended deployment and full Windows restore-point management remain incomplete.
-- The alpha GitHub repository is private. The update client expects a public GitHub Releases feed with the package's pinned public signing key and has no credential handling. Live feed, Task Scheduler, and installer lifecycle tests still require an authorised environment.
+- The update client uses a signed GitHub Releases feed with the package's pinned public signing key and has no credential handling. Live feed, Task Scheduler, and installer lifecycle tests still require an authorised environment.

@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Vortex.Updater;
 
 public sealed record CachedInstaller(string Version, long Bytes, DateTime LastWriteUtc);
@@ -20,7 +22,7 @@ public sealed class UpdateCache(string root)
             var version = SemanticVersion.Parse(item.Version);
             var directory = Path.Combine(root, version.ToString());
             if (HasReparsePoint(root) || InspectDirectory(directory) != item) continue;
-            var path = Path.Combine(directory, ReleaseVerifier.Installer);
+            var path = Path.Combine(directory, ReleaseVerifier.InstallerFor(RuntimeInformation.ProcessArchitecture));
             try
             {
                 // Use an exclusive handle and mark only this known installer for deletion.
@@ -40,7 +42,7 @@ public sealed class UpdateCache(string root)
         {
             var version = SemanticVersion.Parse(Path.GetFileName(directory));
             if (!Directory.Exists(directory) || HasReparsePoint(directory)) return null;
-            var file = new FileInfo(Path.Combine(directory, ReleaseVerifier.Installer));
+            var file = new FileInfo(Path.Combine(directory, ReleaseVerifier.InstallerFor(RuntimeInformation.ProcessArchitecture)));
             return file.Exists && !file.Attributes.HasFlag(FileAttributes.ReparsePoint)
                 ? new(version.ToString(), file.Length, file.LastWriteTimeUtc) : null;
         }

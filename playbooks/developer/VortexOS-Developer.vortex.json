@@ -30,7 +30,8 @@
       "apply": "Switch to the Windows Balanced power scheme.",
       "verification": "Read the setting again and compare the value.",
       "rollback": "Restore and verify the saved Windows setting.",
-      "restartRequired": false
+      "restartRequired": false,
+      "runtimeGuarded": true
     },
     {
       "id": "visual.reduce-window-animation",
@@ -88,7 +89,8 @@
       "apply": "Set the matching VORTEX wallpaper for this display.",
       "verification": "Read the setting again and compare the value.",
       "rollback": "Restore and verify the saved Windows setting.",
-      "restartRequired": false
+      "restartRequired": false,
+      "runtimeGuarded": true
     }
   ]
 }

@@ -21,7 +21,8 @@ try
         if (version != VortexPaths.Version)
             throw new InvalidDataException("The signed release version must match the compiled application version.");
         using var key = LoadKey();
-        string[] names = [ReleaseVerifier.Installer, "VortexOS-Portable.zip", "VortexOS-Gaming.vortex.json",
+        string[] names = [ReleaseVerifier.Installer, ReleaseVerifier.Arm64Installer, "VortexOS-Portable.zip",
+            "VortexOS-Portable-arm64.zip", "VortexOS-VM-Lab.zip", "VortexOS-Gaming.vortex.json",
             "VortexOS-Developer.vortex.json", "VortexOS-Hybrid.vortex.json", "SHA256SUMS.txt"];
         List<ReleaseFile> assets = [];
         foreach (var name in names)

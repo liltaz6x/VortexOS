@@ -90,7 +90,8 @@ public sealed class OptimisationEngine(PlaybookCatalog catalog, ChangeJournal jo
         await using var held = await journal.AcquireAsync(token);
         var history = await journal.ReadAsync(token);
         if (compatibility is not null && history.Any(item => item.Status != ChangeStatus.Reverted &&
-            (id is null || item.Id == id) && !compatibility.CanApply(item.Operation)))
+            (id is null || item.Id == id) &&
+            (!catalog.Operations.TryGetValue(item.Operation, out var spec) || !spec.CanApply(compatibility))))
             throw new InvalidOperationException("This Windows build lacks VM evidence for rolling back one or more of these changes.");
         var count = 0;
         for (var index = history.Count - 1; index >= 0; index--)
@@ -155,7 +156,7 @@ public sealed class OptimisationEngine(PlaybookCatalog catalog, ChangeJournal jo
         PreviewItem Response(PreviewState state, string reason) =>
             new(spec.Id, spec.Name, spec.Description, spec.Category, spec.Risk, spec.Privilege, spec.RestartRequired, state, reason);
 
-        if (!spec.Builds.Contains(system.Build) || !compatibility.CanApply(spec.Id))
+        if (!spec.Builds.Contains(system.Build) || !spec.CanApply(compatibility))
             return Response(PreviewState.Blocked, "This Windows build, edition, and update revision lack VM validation for this change.");
         if (spec.Privilege != Privilege.CurrentUser || !handlers.TryGetValue(spec.Handler, out var handler) ||
             handler.Privilege != spec.Privilege || !handler.Accepts(spec.Desired))

@@ -1,6 +1,6 @@
 # Releases
 
-The package script builds Windows x64 output for the independently installed Microsoft .NET 10 Desktop Runtime. For an unsigned local test build, run `pwsh -File scripts/build/Package.ps1` with the Inno Setup 6 compiler available, or pass its path with `-InnoCompiler`.
+The package script builds Windows x64 output by default. Pass `-Architecture arm64` for the native ARM64 installer and portable package, or `-Architecture all` to produce both architectures in one release. Release packages also include the x64 VM Lab ZIP. Each application requires the matching Microsoft .NET 10 Desktop Runtime. For an unsigned local test build, run `pwsh -File scripts/build/Package.ps1` with a current Inno Setup release that supports ARM64 architecture identifiers, or pass its path with `-InnoCompiler`. The optional Windows ISO bootstrap workflow is documented in [Installation](Installation.md).
 
 For local signing on Windows, run `pwsh -File scripts/build/Package-LocalSigned.ps1 -Repository owner/VortexOS`. The script generates the signing pair only when none exists. It encrypts private key bytes for the current Windows account and stores the encrypted file and public key in the ignored `.tools/signing` directory by default. Keep access to that Windows account and protect the signing files when maintaining the update feed.
 

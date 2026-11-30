@@ -16,6 +16,9 @@ internal static class TestData
             [26200], [Edition.Gaming, Edition.Developer, Edition.Hybrid], Risk.Low, Privilege.CurrentUser, dependencies,
             "Read value", "Write value", "Compare value", "Restore value", false);
 
+    public static OperationSpec RuntimeGuardedOperation(string id = "appearance.vortex", string handler = "test-handler") =>
+        Operation(id, handler) with { RuntimeGuarded = true };
+
     public static PlaybookCatalog Catalog(params OperationSpec[] specs) => new([new(1, Edition.Hybrid, "Test", specs)]);
 
     public static CompatibilityResult Approval(params string[] ids) =>

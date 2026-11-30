@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+$')][string]$Repository,
     [string]$Dotnet = 'dotnet',
     [string]$InnoCompiler = '',
-    [string]$Version = '0.1.0-alpha',
+    [string]$Version = '0.1.1-alpha',
+    [ValidateSet('x64','arm64','all')][string]$Architecture = 'x64',
     [string]$KeyDirectory = ''
 )
 
@@ -15,6 +16,7 @@ $KeyDirectory = [IO.Path]::GetFullPath($KeyDirectory)
 [IO.Directory]::CreateDirectory($KeyDirectory) | Out-Null
 $privatePath = Join-Path $KeyDirectory 'vortex-release-key.dpapi'
 $publicPath = Join-Path $KeyDirectory 'vortex-release-public.pem'
+$previousNotes = $env:VORTEX_RELEASE_NOTES
 $privateExists = [IO.File]::Exists($privatePath)
 $publicExists = [IO.File]::Exists($publicPath)
 if ($privateExists -ne $publicExists) { throw 'The signing pair is incomplete. Restore the existing key files first.' }
@@ -46,9 +48,15 @@ try {
     $base64 = [Convert]::ToBase64String($raw, [Base64FormattingOptions]::InsertLineBreaks)
     $env:VORTEX_RELEASE_PRIVATE_KEY_PEM = "-----BEGIN PRIVATE KEY-----`n$base64`n-----END PRIVATE KEY-----"
     $env:VORTEX_RELEASE_PUBLIC_KEY_PEM = [IO.File]::ReadAllText($publicPath)
-    & (Join-Path $PSScriptRoot 'Package.ps1') -Dotnet $Dotnet -InnoCompiler $InnoCompiler -Version $Version -Repository $Repository -Sign
+    $changelog = [IO.File]::ReadAllText((Join-Path $root 'CHANGELOG.md'))
+    $pattern = '(?ms)^##\s+' + [regex]::Escape($Version) + '\s*\r?\n(.*?)(?=^##\s|\z)'
+    $releaseNotes = [regex]::Match($changelog, $pattern)
+    if (!$releaseNotes.Success) { throw "CHANGELOG.md has no section for $Version." }
+    $env:VORTEX_RELEASE_NOTES = $releaseNotes.Groups[1].Value.Trim()
+    & (Join-Path $PSScriptRoot 'Package.ps1') -Dotnet $Dotnet -InnoCompiler $InnoCompiler -Version $Version -Architecture $Architecture -Repository $Repository -Sign
 } finally {
     $env:VORTEX_RELEASE_PRIVATE_KEY_PEM = $null
     $env:VORTEX_RELEASE_PUBLIC_KEY_PEM = $null
+    $env:VORTEX_RELEASE_NOTES = $previousNotes
     [Array]::Clear($raw, 0, $raw.Length)
 }

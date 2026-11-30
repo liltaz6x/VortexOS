@@ -1,11 +1,28 @@
 #ifndef VortexVersion
-  #define VortexVersion "0.1.0-alpha"
+  #define VortexVersion "0.1.1-alpha"
 #endif
 #ifndef VortexPayload
   #define VortexPayload "..\artifacts\payload"
 #endif
 #ifndef VortexOutput
   #define VortexOutput "..\artifacts\release"
+#endif
+#ifndef VortexArchitecture
+  #define VortexArchitecture "x64"
+#endif
+
+#if VortexArchitecture == "arm64"
+  #define VortexRuntimeArchitecture "arm64"
+  #define VortexRuntimeName ".NET 10 Desktop Runtime (ARM64)"
+  #define VortexInstallerName "VortexOS-Setup-arm64"
+  #define VortexAllowedArchitecture "arm64"
+  #define VortexArchitectureMode "arm64"
+#else
+  #define VortexRuntimeArchitecture "x64"
+  #define VortexRuntimeName ".NET 10 Desktop Runtime (x64)"
+  #define VortexInstallerName "VortexOS-Setup"
+  #define VortexAllowedArchitecture "x64os"
+  #define VortexArchitectureMode "x64"
 #endif
 
 [Setup]
@@ -17,10 +34,11 @@ DefaultDirName={localappdata}\Programs\VortexOS
 DefaultGroupName=VORTEX OS
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
-ArchitecturesAllowed=x64os
+ArchitecturesAllowed={#VortexAllowedArchitecture}
+ArchitecturesInstallIn64BitMode={#VortexArchitectureMode}
 MinVersion=10.0.19044
 OutputDir={#VortexOutput}
-OutputBaseFilename=VortexOS-Setup
+OutputBaseFilename={#VortexInstallerName}
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
@@ -73,15 +91,15 @@ var
   RuntimeRoot: string;
   BrowserError: Integer;
 begin
-  Result := HasDesktopRuntime(GetEnv('DOTNET_ROOT_X64')) or
+  Result := HasDesktopRuntime(GetEnv('DOTNET_ROOT_{#VortexRuntimeArchitecture}')) or
             HasDesktopRuntime(GetEnv('DOTNET_ROOT')) or
             HasDesktopRuntime(ExpandConstant('{pf64}\dotnet'));
   if Result then exit;
-  if RegQueryStringValue(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64', 'InstallLocation', RuntimeRoot) then
+  if RegQueryStringValue(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\{#VortexRuntimeArchitecture}', 'InstallLocation', RuntimeRoot) then
     Result := HasDesktopRuntime(RuntimeRoot);
   if Result then exit;
   if WizardSilent then exit;
-  if MsgBox('VORTEX OS requires the Microsoft .NET 10 Desktop Runtime (x64).' + #13#10 +
+  if MsgBox('VORTEX OS requires the Microsoft {#VortexRuntimeName}.' + #13#10 +
             'Open the official download page, install the Desktop Runtime, then run VORTEX Setup again?',
             mbConfirmation, MB_YESNO) = IDYES then
     ShellExec('open', 'https://dotnet.microsoft.com/download/dotnet/10.0', '', '', SW_SHOWNORMAL, ewNoWait, BrowserError);

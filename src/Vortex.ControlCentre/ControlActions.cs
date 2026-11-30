@@ -21,7 +21,8 @@ public sealed partial class ControlViewModel
             optimisations.Add(new()
             {
                 Id = item.Id, Title = item.Name, Detail = $"{item.Description} {item.Rollback}",
-                Status = compatible?.CanApply(item.Id) == true ? $"{item.Risk} risk" : "Diagnostic only",
+                Status = item.RuntimeGuarded ? "Runtime guarded" : compatible?.CanApply(item.Id) == true
+                    ? $"{item.Risk} risk" : "Diagnostic only",
                 Selectable = true, Selected = selection.Contains(item.Id)
             });
     }
@@ -47,18 +48,26 @@ public sealed partial class ControlViewModel
         var selected = SelectedConfiguration();
         if (selected.Selection.Length == 0) { Status = "Select one or more changes first."; return; }
         var plan = await platform.Engine.PreviewAsync(selected, system, compatible, token);
-        if (plan.Any(item => item.State == PreviewState.Blocked))
+        var blocked = plan.Where(item => item.State == PreviewState.Blocked).ToArray();
+        var applicable = plan.Where(item => item.State != PreviewState.Blocked).ToArray();
+        if (applicable.Length == 0)
         {
             await PreviewAsync(token);
-            Status = "One or more selections are blocked. Review the preview.";
+            Status = "No selected change is currently supported. Review the preview.";
             return;
         }
-        if (!DesktopUi.Confirm("Apply these selections?\n\n" + string.Join("\n", plan.Select(item => item.Name)))) return;
-        var result = await platform.Engine.ApplyAsync(selected, system, compatible, Progress(), token);
+        var confirmation = blocked.Length == 0
+            ? "Apply these selections?\n\n" + string.Join("\n", applicable.Select(item => item.Name))
+            : "Some selections are unavailable on this Windows build and will be skipped.\n\n" +
+              "Apply only these supported selections?\n" + string.Join("\n", applicable.Select(item => item.Name)) +
+              "\n\nSkipped:\n" + string.Join("\n", blocked.Select(item => item.Name));
+        if (!DesktopUi.Confirm(confirmation)) return;
+        var applicableConfig = selected with { Selection = applicable.Select(item => item.Id).ToArray() };
+        var result = await platform.Engine.ApplyAsync(applicableConfig, system, compatible, Progress(), token);
         await platform.Config.SaveAsync(selected, token);
         configuration = selected;
         await ScanAsync(token);
-        Status = $"{result.Applied} applied, {result.AlreadySet} already active. Restart {(result.RestartRequired ? "required" : "not required")}.";
+        Status = $"{result.Applied} applied, {result.AlreadySet} already active, {blocked.Length} unsupported skipped. Restart {(result.RestartRequired ? "required" : "not required")}.";
     }
 
     private async Task ReadWindowsUpdatesAsync(CancellationToken token)
@@ -206,7 +215,9 @@ public sealed partial class ControlViewModel
         Rebuild();
         foreach (var item in entries.AsEnumerable().Reverse())
             AddRow(item.Operation, $"{item.At.ToLocalTime():g}", item.Status.ToString(), "Roll back",
-                ct => RollbackAsync(item.Id, ct), !portable && compatible?.CanApply(item.Operation) == true && item.Status != ChangeStatus.Reverted);
+                ct => RollbackAsync(item.Id, ct), !portable && platform.Playbooks.Operations.TryGetValue(item.Operation, out var operation) &&
+                    operation.CanApply(compatible ?? new(MatchState.Unknown, "Pending", false, new HashSet<string>())) &&
+                    item.Status != ChangeStatus.Reverted);
         Status = $"{entries.Count} journal record(s).";
     }
 

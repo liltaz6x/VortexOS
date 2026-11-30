@@ -28,6 +28,9 @@ public class CatalogTests
         var catalog = await PlaybookCatalog.LoadAsync(Path.Combine(root, "playbooks"));
         Assert.Equal(Enum.GetValues<Edition>().Length, catalog.Editions.Count);
         Assert.Contains("power.balanced", catalog.Operations.Keys);
+        Assert.True(catalog.Operations["appearance.vortex"].RuntimeGuarded);
+        Assert.True(catalog.Operations["power.balanced"].RuntimeGuarded);
+        Assert.False(catalog.Operations["visual.reduce-window-animation"].RuntimeGuarded);
         var compatibility = await CompatibilityCatalog.LoadAsync(Path.Combine(root, "compatibility"));
         Assert.Equal(MatchState.DiagnosticOnly, compatibility.Evaluate(TestData.System(), new(2026, 11, 30)).State);
     }
@@ -40,6 +43,15 @@ public class CatalogTests
         var catalog = TestData.Catalog(child, parent);
         Assert.Equal(new[] { "parent", "child" }, catalog.Order(Edition.Hybrid, ["child", "parent"]).Select(item => item.Id));
         Assert.Throws<InvalidDataException>(() => catalog.Order(Edition.Hybrid, ["child"]));
+    }
+
+    [Theory]
+    [InlineData(Risk.Moderate, Privilege.CurrentUser)]
+    [InlineData(Risk.Low, Privilege.Administrator)]
+    public void RuntimeGuardedOperationsMustBeLowRiskCurrentUser(Risk risk, Privilege privilege)
+    {
+        var operation = TestData.RuntimeGuardedOperation() with { Risk = risk, Privilege = privilege };
+        Assert.Throws<InvalidDataException>(() => TestData.Catalog(operation));
     }
 
     [Fact]

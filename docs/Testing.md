@@ -2,6 +2,8 @@
 
 Run the build and test script on a Windows x64 machine with the .NET 10 SDK and Pester 5.7.1. Unit tests use synthetic files and mocked settings. The desktop smoke test opens Control Centre and Setup, performs read-only initialization, renders each window, and exits.
 
+The [VM Lab](VirtualMachine.md#test-a-reversible-change) runs the real animation playbook through preview, apply, repeated apply, and rollback in a disposable guest. Its JSON report records that experiment for the exact guest and revision.
+
 For real changes, use a disposable Windows VM with a snapshot and an account created for testing. Record Windows edition, build, revision, virtual hardware, software versions, validation date, operation IDs, and evidence. Check the following behaviors before adding VM evidence to a compatibility manifest.
 
 1. Record the active Windows setting and basic health before each experiment.

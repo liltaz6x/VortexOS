@@ -227,12 +227,16 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport) : View
             ? importedConfiguration.Selection : [];
         var recommended = SelectedProfile == Profile.Gaming ? "power.gaming" : "power.balanced";
         foreach (var operation in playbook.Operations)
+        {
+            var runtimeGuarded = operation.RuntimeGuarded;
             choices.Add(new()
             {
                 Id = operation.Id, Title = operation.Name, Detail = operation.Description, Selectable = true,
                 Selected = selection.Length > 0 ? selection.Contains(operation.Id) : operation.Id == recommended || (clean && operation.Id == "appearance.vortex"),
-                Status = compatibility?.CanApply(operation.Id) == true ? $"{operation.Risk} risk" : "Diagnostic only"
+                Status = runtimeGuarded ? "Runtime guarded" : compatibility?.CanApply(operation.Id) == true
+                    ? $"{operation.Risk} risk" : "Diagnostic only"
             });
+        }
     }
 
     private VortexConfiguration Selection() => new(SelectedEdition, SelectedProfile,
@@ -353,17 +357,26 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport) : View
     {
         var config = Selection();
         var plan = await platform!.Engine.PreviewAsync(config, system!, compatibility!, token);
-        if (plan.Count == 0 || plan.Any(item => item.State == PreviewState.Blocked))
+        var blocked = plan.Where(item => item.State == PreviewState.Blocked).ToArray();
+        var applicable = plan.Where(item => item.State != PreviewState.Blocked).ToArray();
+        if (applicable.Length == 0)
         {
             await PreviewAsync(token);
             Status = "No applicable selection. Review the preview.";
             return;
         }
-        if (!DesktopUi.Confirm("Apply these selections?\n\n" + string.Join("\n", plan.Select(item => item.Name)))) return;
+        var confirmation = blocked.Length == 0
+            ? "Apply these selections?\n\n" + string.Join("\n", applicable.Select(item => item.Name))
+            : "Some selections are unavailable on this Windows build and will be skipped.\n\n" +
+              "Apply only these supported selections?\n" + string.Join("\n", applicable.Select(item => item.Name)) +
+              "\n\nSkipped:\n" + string.Join("\n", blocked.Select(item => item.Name));
+        if (!DesktopUi.Confirm(confirmation)) return;
         var progress = new Progress<OperationEvent>(item => Status = $"{item.Stage}: {item.Operation} — {item.Message}");
-        await platform.Engine.ApplyAsync(config, system!, compatibility!, progress, token);
+        var applicableConfig = config with { Selection = applicable.Select(item => item.Id).ToArray() };
+        await platform.Engine.ApplyAsync(applicableConfig, system!, compatibility!, progress, token);
         await platform.Config.SaveAsync(config, token);
         await HealthAsync(token);
+        if (blocked.Length > 0) Status = $"Applied supported selections; skipped {blocked.Length} unsupported selection(s).";
     }
 
     private async Task HealthAsync(CancellationToken token)

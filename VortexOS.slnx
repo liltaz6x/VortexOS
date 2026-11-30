@@ -13,5 +13,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Vortex.Tests/Vortex.Tests.csproj" />
+    <Project Path="tests/Vortex.VmLab/Vortex.VmLab.csproj" />
   </Folder>
 </Solution>

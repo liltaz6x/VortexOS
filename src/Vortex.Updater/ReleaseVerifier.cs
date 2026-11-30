@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Vortex.Core;
 
@@ -24,8 +25,16 @@ public sealed record ReleaseConfiguration(string Owner, string Repository, strin
 public sealed class ReleaseVerifier(string publicKeyPem)
 {
     public const string Installer = "VortexOS-Setup.exe";
+    public const string Arm64Installer = "VortexOS-Setup-arm64.exe";
     public const string Manifest = "VortexOS-release.json";
     public const string Signature = "VortexOS-release.sig";
+
+    public static string InstallerFor(Architecture architecture) => architecture switch
+    {
+        Architecture.X64 => Installer,
+        Architecture.Arm64 => Arm64Installer,
+        _ => throw new PlatformNotSupportedException($"VORTEX updates are unavailable for {architecture}.")
+    };
 
     public ReleaseManifest VerifyManifest(ReadOnlySpan<byte> bytes, ReadOnlySpan<byte> signature)
     {
@@ -45,7 +54,8 @@ public sealed class ReleaseVerifier(string publicKeyPem)
             manifest.Files.Any(file => !IsFileName(file.Name) || file.Size is <= 0 or > 2L * 1024 * 1024 * 1024 ||
                 file.Sha256 is not { Length: 64 } || !file.Sha256.All(char.IsAsciiHexDigit)) ||
             manifest.Files.Select(file => file.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != manifest.Files.Length ||
-            manifest.Files.All(file => file.Name != Installer))
+            !manifest.Files.Any(file => file.Name == Installer) ||
+            !manifest.Files.Any(file => file.Name == Arm64Installer))
             throw new InvalidDataException("The signed release metadata is inconsistent.");
         return manifest;
     }

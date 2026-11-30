@@ -4,7 +4,7 @@
 
 **Your system. Unleashed.**
 
-VORTEX OS is a free, open-source Windows optimisation and deployment platform. Version 0.1.0-alpha provides Windows diagnostics, a backup and deployment wizard, and previews for reversible playbooks.
+VORTEX OS is a free, open-source Windows optimisation and deployment platform. Version 0.1.1-alpha adds runtime-guarded settings, x64 and ARM64 installers, and an interactive Windows ISO bootstrap workflow alongside Windows diagnostics and reversible playbooks.
 
 | Edition | Focus |
 | --- | --- |
@@ -20,13 +20,13 @@ VORTEX OS is a free, open-source Windows optimisation and deployment platform. V
 
 ## Run VORTEX
 
-Install the [Microsoft .NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) if Windows does not already have it.
+Install the matching [Microsoft .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) for Windows x64 or ARM64 if Windows does not already have it.
 
-- Run `VortexOS-Setup.exe` to install Control Centre and choose an edition. Use existing-installation mode to scan and preview first.
+- Run `VortexOS-Setup.exe` (x64) or `VortexOS-Setup-arm64.exe` (ARM64) to install Control Centre and choose an edition. Use existing-installation mode to scan and preview first.
 - Extract `VortexOS-Portable.zip` and run `Vortex.ControlCentre.exe` for portable diagnostics. The CLI is included.
 - For a fresh installation, complete the backup checklist, export your VORTEX configuration, and use official Windows Setup. **A clean installation can permanently erase personal files, installed applications, and saved data.** See the [installation guide](docs/Installation.md).
 
-The current release allows Windows modifications on targets with recorded VM evidence. The shipped manifests enable diagnostics. VORTEX preserves Windows security and servicing, essential device services, and dependencies for games and developer software. See [compatibility](docs/Compatibility.md), [security](SECURITY.md), and [recovery](docs/Recovery.md).
+Higher-impact system optimisations remain gated on recorded VM evidence. The standard Balanced power plan and selected wallpaper are reversible, runtime-checked exceptions that still require preview and confirmation. See [compatibility](docs/Compatibility.md), [security](SECURITY.md), and [recovery](docs/Recovery.md).
 
 ## Build and test
 

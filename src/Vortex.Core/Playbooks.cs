@@ -3,7 +3,11 @@ namespace Vortex.Core;
 public sealed record OperationSpec(
     string Id, string Name, string Description, string Category, string Handler, string Desired,
     int[] Builds, Edition[] Editions, Risk Risk, Privilege Privilege, string[] Dependencies,
-    string Detection, string Apply, string Verification, string Rollback, bool RestartRequired);
+    string Detection, string Apply, string Verification, string Rollback, bool RestartRequired,
+    bool RuntimeGuarded = false)
+{
+    public bool CanApply(CompatibilityResult compatibility) => RuntimeGuarded || compatibility.CanApply(Id);
+}
 
 public sealed record Playbook(int Schema, Edition Edition, string Name, OperationSpec[] Operations);
 
@@ -84,6 +88,7 @@ public sealed class PlaybookCatalog
             item.Builds is not { Length: > 0 } || item.Builds.Any(build => build <= 0) ||
             item.Editions is not { Length: > 0 } || item.Editions.Any(edition => !Enum.IsDefined(edition)) ||
             !Enum.IsDefined(item.Risk) || !Enum.IsDefined(item.Privilege) ||
+            (item.RuntimeGuarded && (item.Risk != Risk.Low || item.Privilege != Privilege.CurrentUser)) ||
             item.Dependencies is null || item.Dependencies.Any(id => !Identifiers.IsValid(id)))
             throw new InvalidDataException("An operation is missing required metadata.");
     }

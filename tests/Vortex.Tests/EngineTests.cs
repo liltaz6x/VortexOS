@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Vortex.Core;
 using Vortex.Engine;
 using Vortex.Recovery;
@@ -30,6 +31,37 @@ public class EngineTests : IDisposable
         var result = await Engine.PreviewAsync(Configuration, TestData.System(), denied);
         Assert.Equal(PreviewState.Blocked, Assert.Single(result).State);
         await Assert.ThrowsAsync<InvalidOperationException>(() => Engine.ApplyAsync(Configuration, TestData.System(), denied));
+        Assert.Equal(0, handler.Writes);
+    }
+
+    [Theory]
+    [InlineData("appearance.vortex", MatchState.DiagnosticOnly, Architecture.X64)]
+    [InlineData("power.balanced", MatchState.DiagnosticOnly, Architecture.X64)]
+    [InlineData("appearance.vortex", MatchState.Unknown, Architecture.Arm64)]
+    [InlineData("power.balanced", MatchState.Unknown, Architecture.Arm64)]
+    public async Task RuntimeGuardedSelectionCanApplyAndRollbackWithoutVmEvidence(
+        string operationId, MatchState compatibilityState, Architecture architecture)
+    {
+        var operation = TestData.RuntimeGuardedOperation(operationId);
+        var engine = new OptimisationEngine(TestData.Catalog(operation), Journal, [handler]);
+        var compatibility = Approval with { State = compatibilityState };
+        var configuration = TestData.Configuration(operation.Id);
+
+        var result = await engine.ApplyAsync(configuration, TestData.System(architecture: architecture), compatibility);
+        Assert.Equal(1, result.Applied);
+        Assert.Equal(1, await engine.RollbackAsync(null, compatibility: compatibility));
+        Assert.Equal("off", handler.Value);
+    }
+
+    [Fact]
+    public async Task RuntimeGuardedWallpaperStillRequiresAnApprovedWindowsBuild()
+    {
+        var wallpaper = TestData.RuntimeGuardedOperation();
+        var engine = new OptimisationEngine(TestData.Catalog(wallpaper), Journal, [handler]);
+        var plan = await engine.PreviewAsync(TestData.Configuration(wallpaper.Id),
+            TestData.System(build: 12345), Approval with { State = MatchState.DiagnosticOnly });
+
+        Assert.Equal(PreviewState.Blocked, Assert.Single(plan).State);
         Assert.Equal(0, handler.Writes);
     }
 

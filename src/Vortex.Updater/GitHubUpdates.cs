@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Vortex.Core;
@@ -6,7 +7,7 @@ using Vortex.Core;
 namespace Vortex.Updater;
 
 public sealed record AvailableRelease(ReleaseManifest Manifest, string ReleasePage, byte[] ManifestBytes, byte[] SignatureBytes,
-    Uri InstallerUri);
+    Uri InstallerUri, string InstallerName);
 
 public sealed class GitHubUpdates : IDisposable
 {
@@ -71,14 +72,17 @@ public sealed class GitHubUpdates : IDisposable
         var manifest = verifier.VerifyManifest(manifestBytes, signature);
         if (manifest.Version != version.ToString() || release.Prerelease != version.IsPrerelease)
             throw new InvalidDataException("The release tag and signed manifest disagree.");
+        var installerName = ReleaseVerifier.InstallerFor(RuntimeInformation.ProcessArchitecture);
+        if (!manifest.Files.Any(item => item.Name == installerName))
+            throw new InvalidDataException($"The signed release does not contain an installer for {RuntimeInformation.ProcessArchitecture}.");
         var page = $"https://github.com{RepoPath}/releases/tag/{Uri.EscapeDataString(release.Tag)}";
-        return new(manifest, page, manifestBytes, signature, AssetUri(release, ReleaseVerifier.Installer));
+        return new(manifest, page, manifestBytes, signature, AssetUri(release, installerName), installerName);
     }
 
     public async Task<string> DownloadAsync(AvailableRelease release, string stagingRoot, CancellationToken token = default)
     {
         var manifest = verifier.VerifyManifest(release.ManifestBytes, release.SignatureBytes);
-        var expected = manifest.Files.Single(item => item.Name == ReleaseVerifier.Installer);
+        var expected = manifest.Files.Single(item => item.Name == release.InstallerName);
         var version = SemanticVersion.Parse(manifest.Version);
         var directory = Path.Combine(stagingRoot, version.ToString());
         Directory.CreateDirectory(directory);
@@ -104,7 +108,7 @@ public sealed class GitHubUpdates : IDisposable
     public Task VerifyDownloadedAsync(AvailableRelease release, string path, CancellationToken token = default)
     {
         var manifest = verifier.VerifyManifest(release.ManifestBytes, release.SignatureBytes);
-        return ReleaseVerifier.VerifyFileAsync(path, manifest.Files.Single(item => item.Name == ReleaseVerifier.Installer), token);
+        return ReleaseVerifier.VerifyFileAsync(path, manifest.Files.Single(item => item.Name == release.InstallerName), token);
     }
 
     private async Task<byte[]> ReadAssetAsync(GitHubRelease release, string name, int max, CancellationToken token)
