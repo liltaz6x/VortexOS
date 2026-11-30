@@ -6,4 +6,5 @@
     <ProjectReference Include="../Vortex.Core/Vortex.Core.csproj" />
     <ProjectReference Include="../Vortex.Engine/Vortex.Engine.csproj" />
   </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../scripts/detection/Inventory.ps1" LogicalName="Vortex.Windows.Inventory.ps1" /></ItemGroup>
 </Project>
