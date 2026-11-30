@@ -9,5 +9,9 @@
     <Project Path="src/Vortex.Presentation/Vortex.Presentation.csproj" />
     <Project Path="src/Vortex.ControlCentre/Vortex.ControlCentre.csproj" />
     <Project Path="src/Vortex.Setup/Vortex.Setup.csproj" />
+    <Project Path="src/Vortex.ReleaseTool/Vortex.ReleaseTool.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vortex.Tests/Vortex.Tests.csproj" />
   </Folder>
 </Solution>

@@ -4,6 +4,7 @@
 .tools/
 artifacts/
 TestResults/
+testResults.xml
 *.user
 *.iso
 *.wim
