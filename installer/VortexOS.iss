@@ -17,7 +17,7 @@ DefaultDirName={localappdata}\Programs\VortexOS
 DefaultGroupName=VORTEX OS
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
-ArchitecturesAllowed=x64compatible
+ArchitecturesAllowed=x64os
 MinVersion=10.0.19044
 OutputDir={#VortexOutput}
 OutputBaseFilename=VortexOS-Setup
@@ -42,3 +42,47 @@ Filename: "{app}\Vortex.Setup.exe"; Description: "Open VORTEX Setup and choose a
 
 [UninstallRun]
 Filename: "{app}\Vortex.ControlCentre.exe"; Parameters: "--on-uninstall"; Flags: runhidden; RunOnceId: "RemoveVortexUpdateTask"
+
+[Code]
+function HasDesktopRuntime(Root: string): Boolean;
+var
+  RuntimeFind: TFindRec;
+  Shared: string;
+begin
+  Result := False;
+  if Root = '' then exit;
+  Shared := AddBackslash(Root) + 'shared\Microsoft.WindowsDesktop.App\';
+  if FindFirst(Shared + '10.*', RuntimeFind) then begin
+    try
+      repeat
+        if ((RuntimeFind.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0) and
+           (Pos('-', RuntimeFind.Name) = 0) and
+           FileExists(Shared + RuntimeFind.Name + '\PresentationFramework.dll') then begin
+          Result := True;
+          exit;
+        end;
+      until not FindNext(RuntimeFind);
+    finally
+      FindClose(RuntimeFind);
+    end;
+  end;
+end;
+
+function InitializeSetup(): Boolean;
+var
+  RuntimeRoot: string;
+  BrowserError: Integer;
+begin
+  Result := HasDesktopRuntime(GetEnv('DOTNET_ROOT_X64')) or
+            HasDesktopRuntime(GetEnv('DOTNET_ROOT')) or
+            HasDesktopRuntime(ExpandConstant('{pf64}\dotnet'));
+  if Result then exit;
+  if RegQueryStringValue(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64', 'InstallLocation', RuntimeRoot) then
+    Result := HasDesktopRuntime(RuntimeRoot);
+  if Result then exit;
+  if WizardSilent then exit;
+  if MsgBox('VORTEX OS requires the Microsoft .NET 10 Desktop Runtime (x64).' + #13#10 +
+            'Open the official download page, install the Desktop Runtime, then run VORTEX Setup again?',
+            mbConfirmation, MB_YESNO) = IDYES then
+    ShellExec('open', 'https://dotnet.microsoft.com/download/dotnet/10.0', '', '', SW_SHOWNORMAL, ewNoWait, BrowserError);
+end;

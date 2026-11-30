@@ -40,7 +40,18 @@ try
         await File.WriteAllBytesAsync(Path.Combine(directory, ReleaseVerifier.Signature), signature);
         return 0;
     }
-    throw new ArgumentException("Use configure <owner/repository> <file> or sign <version> <directory>.");
+    if (args is ["verify", var publicKey, var releaseDirectory])
+    {
+        var verifier = new ReleaseVerifier(await File.ReadAllTextAsync(publicKey));
+        var bytes = await File.ReadAllBytesAsync(Path.Combine(releaseDirectory, ReleaseVerifier.Manifest));
+        var signature = await File.ReadAllBytesAsync(Path.Combine(releaseDirectory, ReleaseVerifier.Signature));
+        var manifest = verifier.VerifyManifest(bytes, signature);
+        foreach (var asset in manifest.Files)
+            await ReleaseVerifier.VerifyFileAsync(Path.Combine(releaseDirectory, asset.Name), asset);
+        Console.WriteLine($"Verified {manifest.Version} and {manifest.Files.Length} signed files.");
+        return 0;
+    }
+    throw new ArgumentException("Use configure <owner/repository> <file>, sign <version> <directory>, or verify <public-key> <directory>.");
 }
 catch (Exception error) when (error is not OutOfMemoryException)
 {

@@ -13,6 +13,7 @@ testResults.xml
 *.p12
 *.pem
 *.key
+*.dpapi
 .env
 .env.*
 backups/

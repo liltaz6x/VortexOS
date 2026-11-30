@@ -13,3 +13,5 @@ For real changes, use a disposable Windows VM with a snapshot and an account cre
 7. Test update alerts, a quiet period, a fullscreen application, a valid signed package, a tampered package, installer execution, and acquisition of a previous signed version.
 
 Benchmark each edition before and after changes. Record idle CPU and RAM, startup entries, time to desktop, verified bytes reclaimed, application launch times, 1% low or percentile frame times, and stability observations. Record the workload, hardware (including an AMD Radeon RX 580-class device where available), Windows build, run counts, and variance. Current local smoke tests measure application behavior only. Performance improvements remain unverified until comparative tests are recorded.
+
+An exploratory 12-second Control Centre sample on the development system recorded a 140.1 MiB working set, 73.3 MiB private memory, 4.16% mean CPU across four visible logical processors, and 20.5 seconds to finish initial inventory. A build was active on the same machine. These observations measure the application and do not establish Windows optimisation gains.

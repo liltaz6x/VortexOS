@@ -40,7 +40,7 @@ Push-Location $root
 try {
     foreach ($name in 'ControlCentre','CLI','Setup') {
         $component = Join-Path $staging $name
-        Invoke-Dotnet publish "src/Vortex.$name" -c Release -r win-x64 --self-contained true -o $component -p:DebugType=None
+        Invoke-Dotnet publish "src/Vortex.$name" -c Release -r win-x64 --no-self-contained -o $component '-p:DebugType=None'
         Add-Payload $component $package
         if ($name -ne 'Setup') { Add-Payload $component $portable }
     }
