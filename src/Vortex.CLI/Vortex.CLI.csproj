@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vortex.Core/Vortex.Core.csproj" />
+    <ProjectReference Include="../Vortex.Engine/Vortex.Engine.csproj" />
+    <ProjectReference Include="../Vortex.Recovery/Vortex.Recovery.csproj" />
+    <ProjectReference Include="../Vortex.Windows/Vortex.Windows.csproj" />
+    <ProjectReference Include="../Vortex.Updater/Vortex.Updater.csproj" />
+  </ItemGroup>
+  <Import Project="../../build/RuntimeContent.props" />
+</Project>

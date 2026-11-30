@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Vortex.Core/Vortex.Core.csproj" />
+    <Project Path="src/Vortex.Recovery/Vortex.Recovery.csproj" />
+    <Project Path="src/Vortex.Engine/Vortex.Engine.csproj" />
+    <Project Path="src/Vortex.Windows/Vortex.Windows.csproj" />
+    <Project Path="src/Vortex.Updater/Vortex.Updater.csproj" />
+    <Project Path="src/Vortex.CLI/Vortex.CLI.csproj" />
+    <Project Path="src/Vortex.Presentation/Vortex.Presentation.csproj" />
+    <Project Path="src/Vortex.ControlCentre/Vortex.ControlCentre.csproj" />
+    <Project Path="src/Vortex.Setup/Vortex.Setup.csproj" />
+  </Folder>
+</Solution>

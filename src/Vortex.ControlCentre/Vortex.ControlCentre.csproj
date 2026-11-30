@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon Condition="Exists('$(MSBuildThisFileDirectory)../../assets/icons/vortex.ico')">../../assets/icons/vortex.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vortex.Presentation/Vortex.Presentation.csproj" />
+  </ItemGroup>
+  <Import Project="../../build/RuntimeContent.props" />
+</Project>
