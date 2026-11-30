@@ -1,0 +1,57 @@
+name: Publish Latest release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-latest
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-2025
+    environment: signed-release
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Validate source
+        shell: pwsh
+        run: |
+          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force
+          ./scripts/build/Build.ps1
+          ./scripts/build/Test-Desktop.ps1
+      - name: Prepare release assets and publish Latest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VORTEX_RELEASE_PRIVATE_KEY_PEM: ${{ secrets.VORTEX_RELEASE_PRIVATE_KEY_PEM }}
+          VORTEX_RELEASE_PUBLIC_KEY_PEM: ${{ vars.VORTEX_RELEASE_PUBLIC_KEY_PEM }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$props = Get-Content Directory.Build.props
+          $version = [string]$props.Project.PropertyGroup.Version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Latest releases require a regular version in Directory.Build.props.' }
+          $existing = gh release view "v$version" --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Release v$version already exists. Bump the version for every update." }
+          $changelog = [IO.File]::ReadAllText('CHANGELOG.md')
+          $pattern = '(?ms)^##\s+' + [regex]::Escape($version) + '\s*\r?\n(.*?)(?=^##\s|\z)'
+          $section = [regex]::Match($changelog, $pattern)
+          if (!$section.Success) { throw "No changelog section for $version." }
+          $notes = $section.Groups[1].Value.Trim()
+          $files = @()
+          if ($env:VORTEX_RELEASE_PRIVATE_KEY_PEM -and $env:VORTEX_RELEASE_PUBLIC_KEY_PEM) {
+            $env:VORTEX_RELEASE_NOTES = $notes
+            ./scripts/build/Package.ps1 -Repository $env:GITHUB_REPOSITORY -Version $version -Architecture all -Sign
+            $package = Get-ChildItem artifacts/release -Directory -Filter "signed-$version-*" | Select-Object -First 1
+            if (!$package) { throw 'Signed package was not produced.' }
+            $files = @(Get-ChildItem -LiteralPath $package.FullName -File | ForEach-Object FullName)
+          } else {
+            $notes += "`n`n### Download availability`nThis is a source-only release. Installer and portable downloads are not attached because the signed-release environment does not have both signing credentials configured. Existing local test installers are not signed release assets."
+          }
+          $notesFile = Join-Path $env:RUNNER_TEMP 'latest-release-notes.md'
+          [IO.File]::WriteAllText($notesFile, $notes, [Text.UTF8Encoding]::new($false))
+          gh release create "v$version" @files --target $env:GITHUB_SHA --latest --title "VORTEX OS $version" --notes-file $notesFile
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }

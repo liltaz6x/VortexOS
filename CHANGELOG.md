@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
+
+This release retains preview-quality functionality. Full Windows reinstallation, first-sign-in deployment and UEFI/Secure Boot validation remain pending.
 
 - Redesigned Setup and Control Centre with minimal near-black surfaces and muted purple accents. The angel mascot is reserved for branding and is absent from app interfaces.
 - Added an ISO selection and Windows Setup launcher after backup acknowledgements and confirmation. Complete reinstall and first-sign-in validation remain pending.

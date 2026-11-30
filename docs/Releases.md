@@ -9,3 +9,7 @@ GitHub release automation is manually triggered. Configure a protected `signed-r
 The signed JSON binds exact artifact filenames, sizes, checksums, release notes, version and channel. Local unsigned packages omit the release feed. The updater accepts signed assets only from the configured GitHub Releases origin and requires confirmation before opening a verified installer. A prior signed installer can be selected for an application downgrade. Its settings and operations journal are independent of application files.
 
 A public release feed requires the project's public release assets. Signed private drafts can be downloaded manually by authorised repository users. The alpha source repository can remain private while the release mechanism is under development. No personal GitHub credential belongs in VORTEX's updater.
+
+## Latest releases
+
+`publish-latest.yml` validates changes pushed to main, reads the regular version from Directory.Build.props, and publishes that version with GitHub's Latest flag. Increment the application version and add a matching changelog section for every completed update; existing releases are not overwritten. The signed-release environment supplies the existing signing secret and public-key variable. If either is unavailable, the workflow publishes source archives only and states why installers are absent. Unsigned test installers are not substituted for signed release downloads. Latest is a GitHub release designation, not a claim that all Windows deployment scenarios are validated.
