@@ -97,16 +97,7 @@ try {
     [IO.Directory]::CreateDirectory($oem) | Out-Null
     Copy-Item -LiteralPath $VortexSetup -Destination (Join-Path $oem 'VortexOS-Setup.exe')
     Copy-Item -LiteralPath $DesktopRuntimeInstaller -Destination (Join-Path $oem 'dotnet-desktop-runtime.exe')
-    $setupScripts = Join-Path $stage 'sources\$OEM$\$$\Setup\Scripts'
-    [IO.Directory]::CreateDirectory($setupScripts) | Out-Null
-    $setupComplete = @'
-@echo off
-setlocal
-"%SystemDrive%\VortexOS\dotnet-desktop-runtime.exe" /install /quiet /norestart
-if errorlevel 1 echo .NET Desktop Runtime installation failed. Run the signed VORTEX installer after installing the matching runtime. > "%ProgramData%\VortexOS-runtime-install-failed.txt"
-exit /b 0
-'@
-    [IO.File]::WriteAllText((Join-Path $setupScripts 'SetupComplete.cmd'), $setupComplete, [Text.Encoding]::ASCII)
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'FirstLogon.ps1') -Destination (Join-Path $oem 'FirstLogon.ps1')
 
     $processorArchitecture = if ($Architecture -eq 'x64') { 'amd64' } else { 'arm64' }
     $answerFile = @"
@@ -118,7 +109,7 @@ exit /b 0
         <SynchronousCommand wcm:action="add">
           <Order>1</Order>
           <Description>Open VORTEX Setup</Description>
-          <CommandLine>%SystemDrive%\VortexOS\VortexOS-Setup.exe</CommandLine>
+          <CommandLine>powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;%SystemDrive%\VortexOS\FirstLogon.ps1&quot;</CommandLine>
         </SynchronousCommand>
       </FirstLogonCommands>
     </component>

@@ -37,6 +37,7 @@ public class EngineTests : IDisposable
     [Theory]
     [InlineData("appearance.vortex", MatchState.DiagnosticOnly, Architecture.X64)]
     [InlineData("power.balanced", MatchState.DiagnosticOnly, Architecture.X64)]
+    [InlineData("visual.reduce-window-animation", MatchState.DiagnosticOnly, Architecture.X64)]
     [InlineData("appearance.vortex", MatchState.Unknown, Architecture.Arm64)]
     [InlineData("power.balanced", MatchState.Unknown, Architecture.Arm64)]
     public async Task RuntimeGuardedSelectionCanApplyAndRollbackWithoutVmEvidence(

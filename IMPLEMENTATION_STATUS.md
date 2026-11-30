@@ -27,3 +27,21 @@
 - Desktop wallpaper rollback supports one display and an accessible original wallpaper path. Slideshow, Spotlight, and multi-monitor integration need separate tests. Backup verification covers file contents. Special filesystem metadata and in-use or cloud-only files may require separate backup procedures.
 - Setup relies on official Microsoft tools for USB creation and Windows installation. Unattended deployment and full Windows restore-point management remain incomplete.
 - The update client uses a signed GitHub Releases feed with the package's pinned public signing key and has no credential handling. Live feed, Task Scheduler, and installer lifecycle tests still require an authorised environment.
+
+## Current source changes (not a validated release)
+
+- Window minimise/maximise animation now uses the low-risk current-user runtime-guarded path, with supported build checks, setting detection, preview, journal verification and rollback. This is a policy change, not newly recorded VM evidence.
+- ISO first-logon deployment now installs the runtime with an elevation prompt, installs VORTEX for the signed-in user, and opens edition selection and preview directly. It logs failures and supports manual retry instead of relying on SetupComplete.cmd.
+- A bootable ISO and real Windows guest installation have not yet been produced or verified for these changes. Microsoft media, a matching runtime installer, Inno Setup and ADK oscdimg are required.
+
+Verification for these source changes: Release solution build passed with zero warnings/errors; 41 xUnit tests and all 7 Pester 5.7.1 tests passed; Control Centre and Setup read-only startup checks passed. Pester was downloaded into ignored `.tools/Pester`. First-logon sequencing is mocked; no system setting was applied and no clean guest installation was performed.
+
+## Local x64 ISO artifact
+
+Created `artifacts/VortexOS-0.1.1-alpha-Windows11-x64.iso` from the user-supplied Windows 11 x64 en-GB 26300.9457 ISO. The ISO mounts successfully and preserves the source Windows installation/boot images byte-for-byte. The VORTEX installer, signed Microsoft runtime and first-logon script are present and hash-verified. A QEMU BIOS software-emulation boot reached Windows 11 Setup with English (United Kingdom) language selection. Full installation, first sign-in and UEFI/Secure Boot validation remain outstanding. This is an unsigned local VORTEX package with no release update feed. See `artifacts/ISO-Verification.md` for the checksum and evidence.
+
+## Minimal interface and reinstall launcher
+
+Setup and Control Centre now use near-black surfaces, muted purple (#502D78), flat setting rows and lighter typography. The generated angel asset is reserved exclusively for branding and is not referenced or shipped as runtime UI content. Setup's media step can select and mount an ISO and launch Windows Setup after backup acknowledgements and explicit confirmation. No installation was launched on the development host. Packages are now self-contained; the CLI uses the same desktop framework as the WPF applications so merged runtime files agree. Full reinstall completion remains unverified.
+
+Final redesign verification: Release source build passed with zero warnings/errors; all 41 xUnit tests passed; Setup and Control Centre smoke checks passed. Fresh screenshots confirm the angel is absent from both windows. The rebuilt self-contained portable package contains `coreclr.dll`, has no framework dependency in its runtime configuration, contains no angel assets, and its Control Centre smoke run exited successfully (0). The final x64 installer is copied to `artifacts/minimal/VortexOS-Setup.exe`. These checks do not execute Windows reinstallation.

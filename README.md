@@ -20,13 +20,13 @@ VORTEX OS is a free, open-source Windows optimisation and deployment platform. V
 
 ## Run VORTEX
 
-Install the matching [Microsoft .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) for Windows x64 or ARM64 if Windows does not already have it.
+New installer and portable builds include the .NET runtime. Older framework-dependent builds require the matching .NET 10 Desktop Runtime.
 
 - Run `VortexOS-Setup.exe` (x64) or `VortexOS-Setup-arm64.exe` (ARM64) to install Control Centre and choose an edition. Use existing-installation mode to scan and preview first.
 - Extract `VortexOS-Portable.zip` and run `Vortex.ControlCentre.exe` for portable diagnostics. The CLI is included.
 - For a fresh installation, complete the backup checklist, export your VORTEX configuration, and use official Windows Setup. **A clean installation can permanently erase personal files, installed applications, and saved data.** See the [installation guide](docs/Installation.md).
 
-Higher-impact system optimisations remain gated on recorded VM evidence. The standard Balanced power plan and selected wallpaper are reversible, runtime-checked exceptions that still require preview and confirmation. See [compatibility](docs/Compatibility.md), [security](SECURITY.md), and [recovery](docs/Recovery.md).
+Higher-impact system optimisations remain gated on recorded VM evidence. Window animation, the standard Balanced power plan and selected wallpaper are reversible, runtime-checked exceptions that still require preview and confirmation. See [compatibility](docs/Compatibility.md), [security](SECURITY.md), and [recovery](docs/Recovery.md).
 
 ## Build and test
 
