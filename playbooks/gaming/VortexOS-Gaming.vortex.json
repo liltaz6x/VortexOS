@@ -60,7 +60,8 @@
       "apply": "Turn off window minimise and maximise animations.",
       "verification": "Read the setting again and compare the value.",
       "rollback": "Restore and verify the saved Windows setting.",
-      "restartRequired": false
+      "restartRequired": false,
+      "runtimeGuarded": true
     },
     {
       "id": "appearance.vortex",

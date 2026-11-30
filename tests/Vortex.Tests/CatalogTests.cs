@@ -30,7 +30,7 @@ public class CatalogTests
         Assert.Contains("power.balanced", catalog.Operations.Keys);
         Assert.True(catalog.Operations["appearance.vortex"].RuntimeGuarded);
         Assert.True(catalog.Operations["power.balanced"].RuntimeGuarded);
-        Assert.False(catalog.Operations["visual.reduce-window-animation"].RuntimeGuarded);
+        Assert.True(catalog.Operations["visual.reduce-window-animation"].RuntimeGuarded);
         var compatibility = await CompatibilityCatalog.LoadAsync(Path.Combine(root, "compatibility"));
         Assert.Equal(MatchState.DiagnosticOnly, compatibility.Evaluate(TestData.System(), new(2026, 11, 30)).State);
     }

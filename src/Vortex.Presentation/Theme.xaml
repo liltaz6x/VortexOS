@@ -1,14 +1,14 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="Background" Color="#0C0912"/>
-  <SolidColorBrush x:Key="Sidebar" Color="#15101F"/>
-  <SolidColorBrush x:Key="Panel" Color="#1E172C"/>
-  <SolidColorBrush x:Key="Stroke" Color="#322642"/>
-  <SolidColorBrush x:Key="Purple" Color="#7C3AED"/>
-  <SolidColorBrush x:Key="Violet" Color="#A855F7"/>
-  <SolidColorBrush x:Key="Lavender" Color="#C4B5FD"/>
+  <SolidColorBrush x:Key="Background" Color="#08080B"/>
+  <SolidColorBrush x:Key="Sidebar" Color="#0D0C11"/>
+  <SolidColorBrush x:Key="Panel" Color="#111016"/>
+  <SolidColorBrush x:Key="Stroke" Color="#25212E"/>
+  <SolidColorBrush x:Key="Purple" Color="#502D78"/>
+  <SolidColorBrush x:Key="Violet" Color="#A984DB"/>
+  <SolidColorBrush x:Key="Lavender" Color="#C8B3E8"/>
   <SolidColorBrush x:Key="Text" Color="#FFFFFF"/>
-  <SolidColorBrush x:Key="Muted" Color="#A9A0BA"/>
+  <SolidColorBrush x:Key="Muted" Color="#99939F"/>
   <SolidColorBrush x:Key="Success" Color="#22C55E"/>
   <SolidColorBrush x:Key="Warning" Color="#F59E0B"/>
   <SolidColorBrush x:Key="Error" Color="#EF4444"/>
@@ -22,14 +22,27 @@
   </Style>
   <Style TargetType="CheckBox">
     <Setter Property="Foreground" Value="{StaticResource Text}"/>
-    <Setter Property="Padding" Value="5,1"/>
-    <Setter Property="Margin" Value="0,4"/>
+    <Setter Property="Margin" Value="0,5"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+      <DockPanel Background="Transparent">
+        <Border x:Name="Box" DockPanel.Dock="Left" Width="17" Height="17" CornerRadius="4" BorderThickness="1" BorderBrush="{StaticResource Muted}" Background="{StaticResource Background}" Margin="0,0,10,0" VerticalAlignment="Center">
+          <Path x:Name="Tick" Data="M 3,8 L 6,11 L 12,4" Stroke="White" StrokeThickness="1.7" Visibility="Collapsed"/>
+        </Border>
+        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      </DockPanel>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource Purple}"/><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="White"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="Button">
     <Setter Property="Foreground" Value="{StaticResource Text}"/>
     <Setter Property="Background" Value="{StaticResource Panel}"/>
     <Setter Property="BorderBrush" Value="{StaticResource Stroke}"/>
-    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Padding" Value="14,8"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -40,7 +53,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
           </Border>
@@ -66,8 +79,8 @@
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource Panel}"/>
     <Setter Property="BorderBrush" Value="{StaticResource Stroke}"/>
-    <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="CornerRadius" Value="5"/>
     <Setter Property="Padding" Value="16"/>
     <Setter Property="Margin" Value="0,0,0,8"/>
   </Style>

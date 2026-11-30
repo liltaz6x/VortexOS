@@ -54,7 +54,7 @@ try {
 
         foreach ($name in 'ControlCentre','CLI','Setup') {
             $component = Join-Path $staging "$name-$targetArchitecture"
-            Invoke-Dotnet publish "src/Vortex.$name" -c Release -r $runtime --no-self-contained -o $component '-p:DebugType=None'
+            Invoke-Dotnet publish "src/Vortex.$name" -c Release -r $runtime --self-contained true -o $component '-p:DebugType=None'
             Add-Payload $component $package
             if ($name -ne 'Setup') { Add-Payload $component $portable }
         }
@@ -82,7 +82,7 @@ try {
     }
 
     $vmLab = Join-Path $staging 'vm-lab'
-    Invoke-Dotnet publish 'tests/Vortex.VmLab' -c Release -r win-x64 --no-self-contained -o $vmLab '-p:DebugType=None'
+    Invoke-Dotnet publish 'tests/Vortex.VmLab' -c Release -r win-x64 --self-contained true -o $vmLab '-p:DebugType=None'
     Compress-Archive -Path (Join-Path $vmLab '*') -DestinationPath (Join-Path $output 'VortexOS-VM-Lab.zip') -CompressionLevel Optimal
 
     Get-ChildItem -Path 'playbooks/*/VortexOS-*.vortex.json' -File | Copy-Item -Destination $output

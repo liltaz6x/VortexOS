@@ -12,7 +12,7 @@ using Vortex.Windows;
 
 namespace Vortex.Setup;
 
-public sealed class SetupViewModel(bool backupOnly, bool startWithImport) : ViewModel
+public sealed class SetupViewModel(bool backupOnly, bool startWithImport, bool firstLogon = false) : ViewModel
 {
     private enum Stage { Welcome, CleanReadiness, Backup, Media, Existing, Health }
     private Stage stage;
@@ -109,7 +109,8 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport) : View
         importedConfiguration = current;
         Show(backupOnly ? Stage.Backup : Stage.Welcome);
         Initialized = true;
-        if (startWithImport) await ImportAsync(token);
+        if (firstLogon) { Show(Stage.Existing); await ScanAsync(token); Status = "Windows is installed. Choose your VORTEX edition, preview settings, then apply your selection."; }
+        else if (startWithImport) await ImportAsync(token);
         else Status = "Choose an installation mode to continue.";
     });
 
@@ -177,6 +178,7 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport) : View
                 BuildChoices();
                 foreach (var item in choices) Rows.Add(item);
                 AddAction("Save configuration externally", ExportAsync);
+                AddAction("Start Windows reinstall from ISO", LaunchWindowsSetupAsync);
                 AddLink("Official Windows 11 media", WindowsSettings.MicrosoftMedia);
                 AddLink("Official Windows 10 media", WindowsSettings.MicrosoftWindows10Media);
                 AddLink("Microsoft USB instructions", WindowsSettings.MicrosoftUsbGuide);
@@ -200,6 +202,29 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport) : View
                 AddAction("Back to review", _ => { Show(Stage.Existing); return Task.CompletedTask; });
                 break;
         }
+    }
+
+    private async Task LaunchWindowsSetupAsync(CancellationToken token)
+    {
+        if (!BackupConfirmed || !DataLossAcknowledged)
+            throw new InvalidOperationException("Review your backup and data-loss acknowledgements first.");
+        var picker = new OpenFileDialog { Title = "Select your VORTEX Windows ISO", Filter = "Windows ISO (*.iso)|*.iso", CheckFileExists = true };
+        if (picker.ShowDialog() != true) return;
+        if (!DesktopUi.Confirm("Start Windows Setup from this ISO?\n\n" + picker.FileName +
+            "\n\nA reinstall can remove personal files and applications. Keep your verified backup and BitLocker recovery key on a separate device. Windows Setup controls all installation choices. This will not reboot or erase a drive automatically.")) return;
+        var literal = picker.FileName.Replace("'", "''");
+        var script = "$ErrorActionPreference='Stop'; $image=Mount-DiskImage -ImagePath '" + literal +
+            "' -PassThru; $volume=$image | Get-Volume | Where-Object DriveLetter | Select-Object -First 1; " +
+            "if (!$volume) { throw 'ISO has no drive letter.' }; $setup=Join-Path ($volume.DriveLetter + ':\\') 'setup.exe'; " +
+            "if (!(Test-Path -LiteralPath $setup)) { throw 'The ISO does not contain Windows Setup.' }; " +
+            "Start-Process -FilePath $setup -Verb RunAs";
+        var start = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
+        foreach (var arg in new[] { "-NoProfile", "-EncodedCommand", Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)) }) start.ArgumentList.Add(arg);
+        using var process = Process.Start(start) ?? throw new IOException("Unable to start Windows Setup launcher.");
+        var error = process.StandardError.ReadToEndAsync(token);
+        await process.WaitForExitAsync(token);
+        if (process.ExitCode != 0) throw new IOException("Windows Setup did not start. " + await error);
+        Status = "Windows Setup launched. The ISO remains mounted while setup uses it. Review the installation choices in Windows Setup.";
     }
 
     private void AddReadiness()
