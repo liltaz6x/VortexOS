@@ -1,0 +1,191 @@
+[
+  {
+    "build": 26100,
+    "release": "11 24H2",
+    "editionId": "Core",
+    "architecture": "X64",
+    "securitySupportEnds": "2026-10-13",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26100,
+    "release": "11 24H2",
+    "editionId": "CoreSingleLanguage",
+    "architecture": "X64",
+    "securitySupportEnds": "2026-10-13",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26100,
+    "release": "11 24H2",
+    "editionId": "Professional",
+    "architecture": "X64",
+    "securitySupportEnds": "2026-10-13",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26100,
+    "release": "11 24H2 Enterprise",
+    "editionId": "Enterprise",
+    "architecture": "X64",
+    "securitySupportEnds": "2027-10-12",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26100,
+    "release": "11 Enterprise LTSC 2024",
+    "editionId": "EnterpriseS",
+    "architecture": "X64",
+    "securitySupportEnds": "2029-10-09",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26200,
+    "release": "11 25H2",
+    "editionId": "Core",
+    "architecture": "X64",
+    "securitySupportEnds": "2027-10-12",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26200,
+    "release": "11 25H2",
+    "editionId": "CoreSingleLanguage",
+    "architecture": "X64",
+    "securitySupportEnds": "2027-10-12",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26200,
+    "release": "11 25H2",
+    "editionId": "Professional",
+    "architecture": "X64",
+    "securitySupportEnds": "2027-10-12",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26200,
+    "release": "11 25H2 Enterprise",
+    "editionId": "Enterprise",
+    "architecture": "X64",
+    "securitySupportEnds": "2028-10-10",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 28000,
+    "release": "11 26H1",
+    "editionId": "Core",
+    "architecture": "X64",
+    "securitySupportEnds": "2028-03-14",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 28000,
+    "release": "11 26H1",
+    "editionId": "CoreSingleLanguage",
+    "architecture": "X64",
+    "securitySupportEnds": "2028-03-14",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 28000,
+    "release": "11 26H1",
+    "editionId": "Professional",
+    "architecture": "X64",
+    "securitySupportEnds": "2028-03-14",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 28000,
+    "release": "11 26H1 Enterprise",
+    "editionId": "Enterprise",
+    "architecture": "X64",
+    "securitySupportEnds": "2029-03-13",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26300,
+    "release": "11 26H2",
+    "editionId": "Core",
+    "architecture": "X64",
+    "securitySupportEnds": "2028-10-10",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26300,
+    "release": "11 26H2",
+    "editionId": "CoreSingleLanguage",
+    "architecture": "X64",
+    "securitySupportEnds": "2028-10-10",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26300,
+    "release": "11 26H2",
+    "editionId": "Professional",
+    "architecture": "X64",
+    "securitySupportEnds": "2028-10-10",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 26300,
+    "release": "11 26H2 Enterprise",
+    "editionId": "Enterprise",
+    "architecture": "X64",
+    "securitySupportEnds": "2029-10-09",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 22631,
+    "release": "11 23H2",
+    "editionId": "Core",
+    "architecture": "X64",
+    "securitySupportEnds": "2025-11-11",
+    "validations": [],
+    "notes": "Retired Windows release; diagnostics only."
+  },
+  {
+    "build": 22631,
+    "release": "11 23H2",
+    "editionId": "CoreSingleLanguage",
+    "architecture": "X64",
+    "securitySupportEnds": "2025-11-11",
+    "validations": [],
+    "notes": "Retired Windows release; diagnostics only."
+  },
+  {
+    "build": 22631,
+    "release": "11 23H2",
+    "editionId": "Professional",
+    "architecture": "X64",
+    "securitySupportEnds": "2025-11-11",
+    "validations": [],
+    "notes": "Retired Windows release; diagnostics only."
+  },
+  {
+    "build": 22631,
+    "release": "11 23H2 Enterprise",
+    "editionId": "Enterprise",
+    "architecture": "X64",
+    "securitySupportEnds": "2026-11-10",
+    "validations": [],
+    "notes": "Retired Windows release; diagnostics only."
+  }
+]

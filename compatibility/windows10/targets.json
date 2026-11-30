@@ -1,0 +1,47 @@
+[
+  {
+    "build": 19045,
+    "release": "10 22H2",
+    "editionId": "Core",
+    "architecture": "X64",
+    "securitySupportEnds": "2025-10-14",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 19045,
+    "release": "10 22H2",
+    "editionId": "CoreSingleLanguage",
+    "architecture": "X64",
+    "securitySupportEnds": "2025-10-14",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 19045,
+    "release": "10 22H2",
+    "editionId": "Professional",
+    "architecture": "X64",
+    "securitySupportEnds": "2025-10-14",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 19045,
+    "release": "10 22H2",
+    "editionId": "Enterprise",
+    "architecture": "X64",
+    "securitySupportEnds": "2025-10-14",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  },
+  {
+    "build": 19044,
+    "release": "10 Enterprise LTSC 2021",
+    "editionId": "EnterpriseS",
+    "architecture": "X64",
+    "securitySupportEnds": "2027-01-12",
+    "validations": [],
+    "notes": "Candidate only; disposable Windows VM validation is pending."
+  }
+]
