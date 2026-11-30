@@ -98,7 +98,7 @@ public static class VortexJson
 
 public static class VortexPaths
 {
-    public const string Version = "0.1.2";
+    public const string Version = "0.1.3";
     public static string Installation { get; } = AppContext.BaseDirectory;
     public static string LocalState { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VortexOS");

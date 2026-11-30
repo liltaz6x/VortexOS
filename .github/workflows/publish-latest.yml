@@ -41,15 +41,20 @@ jobs:
           $section = [regex]::Match($changelog, $pattern)
           if (!$section.Success) { throw "No changelog section for $version." }
           $notes = $section.Groups[1].Value.Trim()
-          $files = @()
-          if ($env:VORTEX_RELEASE_PRIVATE_KEY_PEM -and $env:VORTEX_RELEASE_PUBLIC_KEY_PEM) {
-            $env:VORTEX_RELEASE_NOTES = $notes
+          $signed = [bool]($env:VORTEX_RELEASE_PRIVATE_KEY_PEM -and $env:VORTEX_RELEASE_PUBLIC_KEY_PEM)
+          $env:VORTEX_RELEASE_NOTES = $notes
+          if ($signed) {
             ./scripts/build/Package.ps1 -Repository $env:GITHUB_REPOSITORY -Version $version -Architecture all -Sign
-            $package = Get-ChildItem artifacts/release -Directory -Filter "signed-$version-*" | Select-Object -First 1
-            if (!$package) { throw 'Signed package was not produced.' }
-            $files = @(Get-ChildItem -LiteralPath $package.FullName -File | ForEach-Object FullName)
           } else {
-            $notes += "`n`n### Download availability`nThis is a source-only release. Installer and portable downloads are not attached because the signed-release environment does not have both signing credentials configured. Existing local test installers are not signed release assets."
+            ./scripts/build/Package.ps1 -Version $version -Architecture all
+            $notes += "`n`n### Manual installation downloads`nThe x64 and ARM64 installers and portable packages include the .NET runtime. These manual-install packages are unsigned; SHA256SUMS.txt provides integrity checksums. The signed automatic-update feed is not configured for this build. Windows may show an unrecognized-publisher prompt."
+          }
+          $prefix = if ($signed) { 'signed' } else { 'unsigned' }
+          $package = Get-ChildItem artifacts/release -Directory -Filter "$prefix-$version-*" | Select-Object -First 1
+          if (!$package) { throw 'Release packages were not produced.' }
+          $files = @(Get-ChildItem -LiteralPath $package.FullName -File | ForEach-Object FullName)
+          foreach ($installer in 'VortexOS-Setup.exe','VortexOS-Setup-arm64.exe') {
+            if (!(Test-Path -LiteralPath (Join-Path $package.FullName $installer))) { throw "Missing installer: $installer" }
           }
           $notesFile = Join-Path $env:RUNNER_TEMP 'latest-release-notes.md'
           [IO.File]::WriteAllText($notesFile, $notes, [Text.UTF8Encoding]::new($false))

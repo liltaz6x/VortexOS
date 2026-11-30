@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- Publish x64 and ARM64 setup executables and portable packages for every release, with SHA-256 checksums.
+- When release signing credentials are unavailable, provide clearly labelled unsigned manual-install packages with no automatic-update feed instead of source archives alone.
+- Retains the minimal interface, branding-only angel and confirmed ISO reinstall launcher from 0.1.2. Full Windows reinstall validation remains pending.
+
+
 ## 0.1.2
 
 This release retains preview-quality functionality. Full Windows reinstallation, first-sign-in deployment and UEFI/Secure Boot validation remain pending.

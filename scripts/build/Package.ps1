@@ -2,7 +2,7 @@
 param(
     [string]$Dotnet = 'dotnet',
     [string]$InnoCompiler = '',
-    [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')][string]$Version = '0.1.2',
+    [ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')][string]$Version = '0.1.3',
     [ValidateSet('x64','arm64','all')][string]$Architecture = 'x64',
     [string]$Repository = '',
     [switch]$Sign

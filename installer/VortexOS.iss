@@ -1,5 +1,5 @@
 #ifndef VortexVersion
-  #define VortexVersion "0.1.2"
+  #define VortexVersion "0.1.3"
 #endif
 #ifndef VortexPayload
   #define VortexPayload "..\artifacts\payload"
