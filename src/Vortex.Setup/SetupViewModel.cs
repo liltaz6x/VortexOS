@@ -160,7 +160,7 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport, bool f
                 foreach (var item in checklist) Rows.Add(item);
                 if (sources.Count > 0) AddRow("Selected copy sources", $"{sources.Count} file(s) or folder(s).");
                 if (lastBackup is not null)
-                    AddRow("Latest backup", $"{lastBackup.Report.VerifiedFiles.Count} verified file(s) · {DesktopUi.Bytes(lastBackup.Report.VerifiedBytes)} · {lastBackup.Report.Issues.Count} issue(s)",
+                    AddRow("Latest backup", $"{lastBackup.Report.VerifiedFiles.Count} verified file(s) Â· {DesktopUi.Bytes(lastBackup.Report.VerifiedBytes)} Â· {lastBackup.Report.Issues.Count} issue(s)",
                         lastBackup.Report.Cancelled ? "Interrupted" : "Report saved");
                 AddAction("Add folders", _ => PickSourcesAsync(directory: true));
                 AddAction("Add files", _ => PickSourcesAsync(directory: false));
@@ -230,18 +230,18 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport, bool f
     private void AddReadiness()
     {
         if (system is null) return;
-        AddRow("Windows", $"{system.Windows} · {system.DisplayVersion} · build {system.Build}.{system.Revision}", system.Architecture.ToString());
-        AddRow("Hardware", $"{system.Cpu} · {DesktopUi.Bytes(system.RamBytes)} RAM · TPM {system.Tpm} {system.TpmVersion} · Secure Boot {system.SecureBoot}");
+        AddRow("Windows", $"{system.Windows} Â· {system.DisplayVersion} Â· build {system.Build}.{system.Revision}", system.Architecture.ToString());
+        AddRow("Hardware", $"{system.Cpu} Â· {DesktopUi.Bytes(system.RamBytes)} RAM Â· TPM {system.Tpm} {system.TpmVersion} Â· Secure Boot {system.SecureBoot}");
         if (stage == Stage.CleanReadiness)
         {
             var minimumMemory = system.RamBytes >= 4L << 30 ? "at least 4 GB" : "below 4 GB or unknown";
             var minimumDisk = system.Volumes.Any(item => item.Kind == "Fixed" && item.TotalBytes >= 64_000_000_000)
                 ? "a fixed volume of at least 64 GB" : "no fixed volume of at least 64 GB detected";
-            AddRow("Basic Windows 11 checks", $"Memory {minimumMemory} · {minimumDisk} · {system.LogicalProcessors} visible logical processors. Use Microsoft's compatibility tools to confirm CPU, firmware, and the target device.");
+            AddRow("Basic Windows 11 checks", $"Memory {minimumMemory} Â· {minimumDisk} Â· {system.LogicalProcessors} visible logical processors. Use Microsoft's compatibility tools to confirm CPU, firmware, and the target device.");
         }
-        AddRow("Activation and encryption", $"Activation {system.Activation} · BitLocker {system.BitLocker}. Keep a copy of the recovery key if encryption is in use.");
+        AddRow("Activation and encryption", $"Activation {system.Activation} Â· BitLocker {system.BitLocker}. Keep a copy of the recovery key if encryption is in use.");
         AddRow("Compatibility", compatibility?.Message ?? "Pending");
-        foreach (var disk in system.PhysicalDisks) AddRow(disk.Model, $"{disk.Interface} · {DesktopUi.Bytes(disk.Size)}");
+        foreach (var disk in system.PhysicalDisks) AddRow(disk.Model, $"{disk.Interface} Â· {DesktopUi.Bytes(disk.Size)}");
         foreach (var volume in system.Volumes) AddRow(volume.Root, $"{DesktopUi.Bytes(volume.FreeBytes)} available of {DesktopUi.Bytes(volume.TotalBytes)}", volume.Kind);
     }
 
@@ -320,7 +320,7 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport, bool f
     {
         var destination = DesktopUi.PickFolder("Choose a local or external backup destination");
         if (destination is null) return;
-        var progress = new Progress<BackupProgress>(item => Status = $"Verified {item.Files:N0} file(s) · {DesktopUi.Bytes(item.VerifiedBytes)}.");
+        var progress = new Progress<BackupProgress>(item => Status = $"Verified {item.Files:N0} file(s) Â· {DesktopUi.Bytes(item.VerifiedBytes)}.");
         lastBackup = await new BackupService().CopyAsync(sources, destination, progress, token);
         Render();
         Status = $"Backup report saved with {lastBackup.Report.Issues.Count} issue(s). Review the destinations and any skipped files.";
@@ -366,7 +366,7 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport, bool f
     {
         var plan = await platform!.Engine.PreviewAsync(Selection(), system!, compatibility!, token);
         Render();
-        foreach (var item in plan) AddRow(item.Name, item.Reason, item.State.ToString());
+        foreach (var item in plan) AddRow(item.Name, item.Reason, item.State == PreviewState.AlreadySet ? "Already active" : item.State.ToString());
         Status = $"Previewed {plan.Count} change(s).";
     }
 
@@ -396,7 +396,7 @@ public sealed class SetupViewModel(bool backupOnly, bool startWithImport, bool f
               "Apply only these supported selections?\n" + string.Join("\n", applicable.Select(item => item.Name)) +
               "\n\nSkipped:\n" + string.Join("\n", blocked.Select(item => item.Name));
         if (!DesktopUi.Confirm(confirmation)) return;
-        var progress = new Progress<OperationEvent>(item => Status = $"{item.Stage}: {item.Operation} — {item.Message}");
+        var progress = new Progress<OperationEvent>(item => Status = $"{item.Stage}: {item.Operation} â€” {item.Message}");
         var applicableConfig = config with { Selection = applicable.Select(item => item.Id).ToArray() };
         await platform.Engine.ApplyAsync(applicableConfig, system!, compatibility!, progress, token);
         await platform.Config.SaveAsync(config, token);

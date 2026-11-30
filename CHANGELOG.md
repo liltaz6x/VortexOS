@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4
+
+- Support reversible static wallpaper changes across multiple active displays, saving each display image and restoring partial writes on failure. Ignore disconnected remembered displays.
+- Correct native monitor-ID string handling and show actionable wallpaper preview reasons with a shortcut to Windows background settings.
+- Display Already active for settings that need no changes. Windows Spotlight, slideshows and solid-colour modes require choosing Picture before wallpaper changes.
+- Full Windows reinstallation and physical multi-display apply/rollback remain unverified; tests cover synthetic multi-display recovery.
+
+
 ## 0.1.3
 
 - Publish x64 and ARM64 setup executables and portable packages for every release, with SHA-256 checksums.

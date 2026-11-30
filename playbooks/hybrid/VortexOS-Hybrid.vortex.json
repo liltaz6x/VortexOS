@@ -66,7 +66,7 @@
     {
       "id": "appearance.vortex",
       "name": "VORTEX desktop wallpaper",
-      "description": "Use the VORTEX wallpaper on a single display with a static background. The original image must remain accessible for rollback.",
+      "description": "Use VORTEX wallpaper on each active display with a static Picture background. Original images must remain accessible for rollback.",
       "category": "Personalisation",
       "handler": "wallpaper",
       "desired": "vortex",

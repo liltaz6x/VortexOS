@@ -173,7 +173,9 @@ public sealed class OptimisationEngine(PlaybookCatalog catalog, ChangeJournal jo
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
-            return Response(PreviewState.Blocked, "Windows did not expose a restorable setting for this selection.");
+            return Response(PreviewState.Blocked, ex is InvalidOperationException or FileNotFoundException
+                ? ex.Message
+                : "Windows could not read this setting. Check Windows Personalisation settings and retry. Error: " + ex.GetType().Name);
         }
     }
 }

@@ -38,7 +38,9 @@ public sealed partial class ControlViewModel
         var plan = await platform.Engine.PreviewAsync(SelectedConfiguration(), system, compatible, token);
         if (Page != "Optimisation") return;
         Rebuild();
-        foreach (var item in plan) AddRow(item.Name, item.Reason, item.State.ToString());
+        foreach (var item in plan) AddRow(item.Name, item.Reason, item.State == PreviewState.AlreadySet ? "Already active" : item.State.ToString());
+        if (plan.Any(item => item.Id == "appearance.vortex" && item.State == PreviewState.Blocked))
+            AddAction("Open background settings", _ => { WindowsInventory.Open("ms-settings:personalization-background"); return Task.CompletedTask; });
         Status = $"Previewed {plan.Count} change(s).";
     }
 
@@ -99,7 +101,7 @@ public sealed partial class ControlViewModel
         var services = await platform!.Inventory.ServicesAsync(token);
         if (Page != "Services") return;
         Rebuild();
-        foreach (var item in services) AddRow(item.DisplayName, $"{item.Name} · {item.State} · {item.StartMode}", item.Classification);
+        foreach (var item in services) AddRow(item.DisplayName, $"{item.Name} Â· {item.State} Â· {item.StartMode}", item.Classification);
         Status = $"Found {services.Length} Windows services.";
     }
 
@@ -118,7 +120,7 @@ public sealed partial class ControlViewModel
         var storage = await StorageInventory.ScanAsync(token);
         if (Page != originalPage) return;
         Rebuild();
-        foreach (var item in storage) AddRow(item.Category, $"{item.FileCount:N0} files · {item.Skipped:N0} skipped", DesktopUi.Bytes(item.Bytes));
+        foreach (var item in storage) AddRow(item.Category, $"{item.FileCount:N0} files Â· {item.Skipped:N0} skipped", DesktopUi.Bytes(item.Bytes));
         Status = "Storage scan complete. Estimates cover readable files.";
     }
 
@@ -155,7 +157,7 @@ public sealed partial class ControlViewModel
         var path = DesktopUi.PickFolder("Choose a development project to measure");
         if (path is null) return;
         var result = await Task.Run(() => StorageInventory.Estimate("Selected project", path, token), token);
-        if (Page == "Development") AddRow(result.Category, $"{result.FileCount:N0} files · {result.Skipped:N0} skipped", DesktopUi.Bytes(result.Bytes));
+        if (Page == "Development") AddRow(result.Category, $"{result.FileCount:N0} files Â· {result.Skipped:N0} skipped", DesktopUi.Bytes(result.Bytes));
         Status = "Project scan complete.";
     }
 
@@ -255,7 +257,7 @@ public sealed partial class ControlViewModel
         configuration = next;
         optimisations.Clear();
         Changed(nameof(EditionStamp));
-        Status = $"Saved VORTEX {configuration.Edition} · {configuration.Profile}.";
+        Status = $"Saved VORTEX {configuration.Edition} Â· {configuration.Profile}.";
     }
 
     private async Task RestoreConfigurationAsync(CancellationToken token)
@@ -268,7 +270,7 @@ public sealed partial class ControlViewModel
         ProfileChoice = previous.Profile;
         optimisations.Clear();
         Changed(nameof(EditionStamp));
-        Status = $"Restored VORTEX {previous.Edition} · {previous.Profile}.";
+        Status = $"Restored VORTEX {previous.Edition} Â· {previous.Profile}.";
     }
 
     private async Task ExportConfigurationAsync(CancellationToken token)

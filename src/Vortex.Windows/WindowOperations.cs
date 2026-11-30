@@ -119,66 +119,149 @@ public sealed class AnimationOperation : IOperationHandler
     private static extern bool SystemParametersInfo(uint action, uint size, ref AnimationInfo data, uint flags);
 }
 
-public sealed class WallpaperOperation(string installation) : IOperationHandler
+public sealed record WallpaperMonitor(string Id, int Height);
+public sealed record MonitorWallpaper(string Monitor, string Path);
+
+public interface IWallpaperDesktop : IDisposable
 {
+    IReadOnlyList<WallpaperMonitor> Monitors { get; }
+    void EnsureStatic();
+    string GetWallpaper(string monitor);
+    void SetWallpaper(string monitor, string path);
+}
+
+public sealed class WallpaperOperation(string installation, Func<IWallpaperDesktop>? openDesktop = null) : IOperationHandler
+{
+    private const string Prefix = "vortex-wallpaper-v1:";
     public string Key => "wallpaper";
     public Privilege Privilege => Privilege.CurrentUser;
     public bool Accepts(string desired) => desired == "vortex";
     public bool IsEqual(string expected, string actual) => expected.Equals(actual, StringComparison.OrdinalIgnoreCase);
+    private IWallpaperDesktop Open() => openDesktop?.Invoke() ?? new NativeWallpaperDesktop();
 
     public Task<string> DetectAsync(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        return Task.FromResult(UseDesktop((desktop, monitor) =>
-        {
-            desktop.GetWallpaper(monitor, out var wallpaper);
-            if (string.IsNullOrWhiteSpace(wallpaper) || !File.Exists(wallpaper))
-                throw new InvalidOperationException("A restorable static wallpaper file is required.");
-            return wallpaper;
-        }));
+        using var desktop = Open();
+        desktop.EnsureStatic();
+        return Task.FromResult(Encode(Monitors(desktop).Select(m => new MonitorWallpaper(m.Id, Restorable(desktop.GetWallpaper(m.Id)))).ToArray()));
     }
 
     public Task<string> ResolveAsync(string desired, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (!Accepts(desired)) throw new InvalidDataException("Unknown wallpaper selection.");
-        return Task.FromResult(UseDesktop((desktop, monitor) =>
-        {
-            desktop.GetMonitorRECT(monitor, out var bounds);
-            var height = bounds.Bottom - bounds.Top;
-            var sizes = new[] { 1080, 1440, 2160 }.OrderBy(size => Math.Abs(size - height));
-            foreach (var size in sizes)
-            {
-                var path = Path.Combine(installation, "assets", "wallpapers", $"Vortex-{size}p.jpg");
-                if (File.Exists(path)) return path;
-            }
-            throw new FileNotFoundException("VORTEX wallpaper assets are unavailable.");
-        }));
+        using var desktop = Open();
+        desktop.EnsureStatic();
+        return Task.FromResult(Encode(Monitors(desktop).Select(m => new MonitorWallpaper(m.Id,
+            new[] {1080, 1440, 2160}.OrderBy(size => Math.Abs(size - m.Height))
+                .Select(size => Path.Combine(installation, "assets", "wallpapers", $"Vortex-{size}p.jpg"))
+                .FirstOrDefault(File.Exists) ?? throw new FileNotFoundException("VORTEX wallpaper assets are missing. Reinstall VORTEX and retry the preview."))).ToArray()));
     }
 
     public Task WriteAsync(string value, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (!Path.IsPathFullyQualified(value) || !File.Exists(value))
-            throw new FileNotFoundException("The saved wallpaper is unavailable.");
-        UseDesktop((desktop, monitor) => { desktop.SetWallpaper(monitor, value); return true; });
+        using var desktop = Open();
+        desktop.EnsureStatic();
+        var monitors = Monitors(desktop);
+        MonitorWallpaper[] target;
+        if (value.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            target = System.Text.Json.JsonSerializer.Deserialize<MonitorWallpaper[]>(value[Prefix.Length..])
+                ?? throw new InvalidDataException("Invalid wallpaper recovery record.");
+            if (!target.Select(m => m.Monitor).Order(StringComparer.Ordinal).SequenceEqual(monitors.Select(m => m.Id).Order(StringComparer.Ordinal)))
+                throw new InvalidOperationException("Display layout changed. Reconnect the saved displays before applying or restoring wallpaper.");
+        }
+        else
+        {
+            if (monitors.Length != 1) throw new InvalidOperationException("This older wallpaper record supports one display. Restore the original display layout before rollback.");
+            target = [new(monitors[0].Id, value)];
+        }
+        foreach (var item in target) Restorable(item.Path);
+        var previous = target.ToDictionary(m => m.Monitor, m => Restorable(desktop.GetWallpaper(m.Monitor)));
+        List<MonitorWallpaper> attempted = [];
+        try
+        {
+            foreach (var item in target)
+            {
+                token.ThrowIfCancellationRequested();
+                attempted.Add(item);
+                desktop.SetWallpaper(item.Monitor, item.Path);
+                if (!IsEqual(item.Path, desktop.GetWallpaper(item.Monitor)))
+                    throw new IOException("Windows did not keep the selected wallpaper.");
+            }
+        }
+        catch (Exception failure)
+        {
+            List<Exception> failures = [failure];
+            foreach (var item in attempted.AsEnumerable().Reverse())
+            {
+                try
+                {
+                    var current = desktop.GetWallpaper(item.Monitor);
+                    if (IsEqual(current, previous[item.Monitor])) continue;
+                    if (!IsEqual(current, item.Path)) throw new IOException("Wallpaper changed externally during recovery; review the recovery journal.");
+                    desktop.SetWallpaper(item.Monitor, previous[item.Monitor]);
+                    if (!IsEqual(previous[item.Monitor], desktop.GetWallpaper(item.Monitor))) throw new IOException("Wallpaper recovery verification failed.");
+                }
+                catch (Exception recovery) { failures.Add(recovery); }
+            }
+            if (failures.Count > 1) throw new AggregateException("Wallpaper update and recovery need review in Recovery.", failures);
+            throw;
+        }
         return Task.CompletedTask;
     }
 
-    private static T UseDesktop<T>(Func<IDesktopWallpaper, string, T> action)
+    private static WallpaperMonitor[] Monitors(IWallpaperDesktop desktop)
     {
-        var type = Type.GetTypeFromCLSID(Guid.Parse("C2CF3110-460E-4FC1-B9D0-8A1C0C9CC4BD"), throwOnError: true)!;
-        var desktop = (IDesktopWallpaper)Activator.CreateInstance(type)!;
-        try
+        var monitors = desktop.Monitors.OrderBy(m => m.Id, StringComparer.Ordinal).ToArray();
+        if (monitors.Length == 0) throw new InvalidOperationException("No active display is available. Connect a display and retry the preview.");
+        return monitors;
+    }
+    private static string Restorable(string path)
+    {
+        if (!Path.IsPathFullyQualified(path) || !File.Exists(path))
+            throw new FileNotFoundException("Choose a Picture background with an accessible image in Windows Settings > Personalisation > Background, then retry. VORTEX needs the original image for rollback.");
+        return path;
+    }
+    private static string Encode(MonitorWallpaper[] values) => values.Length == 1 ? values[0].Path
+        : Prefix + System.Text.Json.JsonSerializer.Serialize(values);
+
+    public static void ValidateStaticBackground(int? mode, uint slideshowStatus)
+    {
+        if (mode is not null and not 0 || (slideshowStatus & 2) != 0)
+            throw new InvalidOperationException("Choose Picture in Windows Settings > Personalisation > Background, then retry the preview. VORTEX can restore static images, but not Windows Spotlight, slideshows or solid-colour modes.");
+    }
+
+    private sealed class NativeWallpaperDesktop : IWallpaperDesktop
+    {
+        private readonly IDesktopWallpaper desktop = (IDesktopWallpaper)Activator.CreateInstance(
+            Type.GetTypeFromCLSID(Guid.Parse("C2CF3110-460E-4FC1-B9D0-8A1C0C9CC4BD"), throwOnError: true)!)!;
+        public IReadOnlyList<WallpaperMonitor> Monitors
         {
-            desktop.GetMonitorDevicePathCount(out var count);
-            if (count != 1) throw new InvalidOperationException("Wallpaper changes require exactly one display.");
-            desktop.GetStatus(out var status);
-            if ((status & 6) != 0) throw new InvalidOperationException("Wallpaper changes require a static desktop background.");
-            desktop.GetMonitorDevicePathAt(0, out var monitor);
-            return action(desktop, monitor);
+            get
+            {
+                desktop.GetMonitorDevicePathCount(out var count);
+                List<WallpaperMonitor> attached = [];
+                for (uint index = 0; index < count; index++)
+                {
+                    desktop.GetMonitorDevicePathAt(index, out var id);
+                    desktop.GetMonitorRECT(id, out var bounds);
+                    if (bounds.Right > bounds.Left && bounds.Bottom > bounds.Top) attached.Add(new(id, bounds.Bottom - bounds.Top));
+                }
+                return attached;
+            }
         }
-        finally { Marshal.FinalReleaseComObject(desktop); }
+        public void EnsureStatic()
+        {
+            desktop.GetStatus(out var status);
+            using var preferences = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers");
+            ValidateStaticBackground(preferences?.GetValue("BackgroundType") as int?, status);
+        }
+        public string GetWallpaper(string monitor) { desktop.GetWallpaper(monitor, out var path); return path; }
+        public void SetWallpaper(string monitor, string path) => desktop.SetWallpaper(monitor, path);
+        public void Dispose() => Marshal.FinalReleaseComObject(desktop);
     }
 
     [StructLayout(LayoutKind.Sequential)]

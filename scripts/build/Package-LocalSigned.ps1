@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+$')][string]$Repository,
     [string]$Dotnet = 'dotnet',
     [string]$InnoCompiler = '',
-    [string]$Version = '0.1.3',
+    [string]$Version = '0.1.4',
     [ValidateSet('x64','arm64','all')][string]$Architecture = 'x64',
     [string]$KeyDirectory = ''
 )
