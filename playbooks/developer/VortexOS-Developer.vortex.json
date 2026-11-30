@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "edition": "Developer",
+  "name": "VORTEX Developer",
+  "operations": [
+    {
+      "id": "power.balanced",
+      "name": "Windows Balanced power scheme",
+      "description": "Select the standard Windows Balanced scheme when available. VORTEX saves the existing scheme before changing it.",
+      "category": "Power management",
+      "handler": "power",
+      "desired": "balanced",
+      "builds": [
+        19045,
+        19044,
+        26100,
+        26200,
+        26300,
+        28000
+      ],
+      "editions": [
+        "Gaming",
+        "Developer",
+        "Hybrid"
+      ],
+      "risk": "Low",
+      "privilege": "CurrentUser",
+      "dependencies": [],
+      "detection": "Read the currently active Windows setting.",
+      "apply": "Switch to the Windows Balanced power scheme.",
+      "verification": "Read the setting again and compare the value.",
+      "rollback": "Restore and verify the saved Windows setting.",
+      "restartRequired": false
+    },
+    {
+      "id": "visual.reduce-window-animation",
+      "name": "Reduce minimise and maximise animation",
+      "description": "Turn off Windows minimise and maximise animations for the signed-in account. Review your accessibility preferences before choosing this change.",
+      "category": "Visual effects",
+      "handler": "min-animation",
+      "desired": "off",
+      "builds": [
+        19045,
+        19044,
+        26100,
+        26200,
+        26300,
+        28000
+      ],
+      "editions": [
+        "Gaming",
+        "Developer",
+        "Hybrid"
+      ],
+      "risk": "Low",
+      "privilege": "CurrentUser",
+      "dependencies": [],
+      "detection": "Read the currently active Windows setting.",
+      "apply": "Turn off window minimise and maximise animations.",
+      "verification": "Read the setting again and compare the value.",
+      "rollback": "Restore and verify the saved Windows setting.",
+      "restartRequired": false
+    },
+    {
+      "id": "appearance.vortex",
+      "name": "VORTEX desktop wallpaper",
+      "description": "Use the VORTEX wallpaper on a single display with a static background. The original image must remain accessible for rollback.",
+      "category": "Personalisation",
+      "handler": "wallpaper",
+      "desired": "vortex",
+      "builds": [
+        19045,
+        19044,
+        26100,
+        26200,
+        26300,
+        28000
+      ],
+      "editions": [
+        "Gaming",
+        "Developer",
+        "Hybrid"
+      ],
+      "risk": "Low",
+      "privilege": "CurrentUser",
+      "dependencies": [],
+      "detection": "Read the currently active Windows setting.",
+      "apply": "Set the matching VORTEX wallpaper for this display.",
+      "verification": "Read the setting again and compare the value.",
+      "rollback": "Restore and verify the saved Windows setting.",
+      "restartRequired": false
+    }
+  ]
+}
